@@ -6,6 +6,8 @@
 
 **Self-hosted white-list VLESS checker.** It collects public whitelist subscriptions, checks which servers actually work, measures speed and stability, keeps a small ranked list fresh, and publishes it as plain links plus JSON telemetry. It also includes an optional SSH receiver/aggregator for running the checker on one machine (home network or mobile link) while another machine serves the result.
 
+**Companion repositories:** [Yar1klamer/3x-ui](https://github.com/Yar1klamer/3x-ui) — unified fork of 3x-ui with the read-only White Lists tab, and [Yar1klamer/3xui-cascade](https://github.com/Yar1klamer/3xui-cascade) — deployment scripts for 3x-ui + Xray.
+
 > **RU кратко:** автономный чекер «белых списков» для VLESS: собирает публичные подписки, проверяет TCP → HTTP 204 через Xray → скорость/YouTube/страну выхода, ранжирует с историей надёжности и публикует `wl_links.txt` + `wl_status.json`. Есть необязательный HTTP-push, Docker, systemd и SSH-приёмник. В публичных примерах — только синтетика (RFC 5737, фиктивные UUID).
 
 ---
@@ -104,7 +106,7 @@ Every key can be set through `WL_*` env vars (`WL_STATE_DIR`, `WL_XRAY_BIN`, `WL
 
 ## Push and receiver
 
-- **Local-only mode (default)** — no `push_url`, files stay on the machine. The panel’s read-only White Lists tab can read `wl_status.json` / `wl_remote_status.json` directly from the state directory.
+- **Local-only mode (default)** — no `push_url`, files stay on the machine. The panel’s read-only [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) can read `wl_status.json` / `wl_remote_status.json` directly from the state directory.
 - **HTTP push** — `WL_PUSH_URL` + `WL_PUSH_TOKEN`; POST JSON `{source_host, links, status}` with Bearer auth; `--no-push` disables it for one run.
 - **SSH receiver (bundled)** — `receiver/wl-receive.py` validates pushed links/labels (rejects forbidden substrings and speed values in labels), atomically writes `wl_links.txt` and `wl_remote_status.json`; `receiver/aggregator.py` renders the subscription; `receiver/wl_freshness_probe.py` checks delivery and writes `wl_freshness.json`. Legacy flow is documented in [docs/DEPLOY.md](docs/DEPLOY.md); deployment with systemd/Docker is in [docs/deployment.md](docs/deployment.md).
 
