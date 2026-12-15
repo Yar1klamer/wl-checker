@@ -71,6 +71,26 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(cfg2.extra_sources, [("two", ["https://example.net/b.txt"])])
 
 
+    def test_panel_checker_config_autodiscovery_and_source_filters(self):
+        with tempfile.TemporaryDirectory() as td:
+            panel_cfg = Path(td) / "checker_config.json"
+            panel_cfg.write_text(json.dumps({
+                "state_dir": td,
+                "max_servers": 3,
+                "use_index": False,
+                "whitelist_source_ids": ["mine"],
+                "extra_sources": [["mine", ["https://example.org/list.txt"]]],
+            }), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"WL_STATE_DIR": td}, clear=False):
+                cfg = load_config()
+            self.assertEqual(cfg.max_servers, 3)
+            self.assertFalse(cfg.use_index)
+            self.assertEqual(cfg.whitelist_source_ids, ["mine"])
+            source_mod = __import__("wl_checker.sources", fromlist=["load_wl_sources"])
+            with mock.patch.object(source_mod, "fetch_url", side_effect=AssertionError("index must not be fetched")):
+                sources = source_mod.load_wl_sources(cfg)
+            self.assertEqual(sources, [("mine", ["https://example.org/list.txt"])])
+
     def test_toml_fallback_parser(self):
         from wl_checker.config import _parse_toml_fallback
         raw = '# comment\nstate_dir = "/tmp/x" # tail\nmax_servers = 3\nmin_speed_mbps = 12.5\nbool = true\nextra_sources = [["id", ["https://example.org/a"]]]\n'

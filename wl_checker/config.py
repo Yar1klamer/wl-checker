@@ -42,6 +42,8 @@ class Config:
     push_url: Optional[str] = None
     push_token: Optional[str] = None
     push_timeout: int = 15
+    use_index: bool = True
+    whitelist_source_ids: list = field(default_factory=list)
 
     @property
     def out_txt(self) -> str: return os.path.join(self.state_dir, "wl_links.txt")
@@ -168,6 +170,13 @@ def _load_file(path: str) -> dict[str, Any]:
 
 def load_config(path: Optional[str] = None, overrides: Optional[dict[str, Any]] = None) -> Config:
     cfg = Config()
+    if not path:
+        path = os.environ.get("WL_CONFIG") or None
+    if not path:
+        base = os.environ.get("WL_STATE_DIR") or cfg.state_dir
+        candidate = os.path.join(base, "checker_config.json")
+        if os.path.isfile(candidate):
+            path = candidate
     if path:
         data = _load_file(path)
         if "extra_sources" in data:
@@ -179,6 +188,15 @@ def load_config(path: Optional[str] = None, overrides: Optional[dict[str, Any]] 
     for env_name, (attr, caster) in _ENV_MAP.items():
         if env_name in os.environ and os.environ[env_name] != "":
             cfg = replace(cfg, **{attr: caster(os.environ[env_name])})
+    raw_use_index = os.environ.get("WL_USE_INDEX")
+    if raw_use_index not in (None, ""):
+        cfg = replace(cfg, use_index=raw_use_index.strip().lower() in ("1", "true", "yes", "on"))
+    raw_ids = os.environ.get("WL_WHITELIST_SOURCE_IDS")
+    if raw_ids:
+        cfg = replace(
+            cfg,
+            whitelist_source_ids=[x.strip() for x in raw_ids.split(",") if x.strip()],
+        )
     extra_env = os.environ.get("WL_EXTRA_SOURCES")
     if extra_env:
         pairs = []
