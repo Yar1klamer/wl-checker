@@ -91,7 +91,7 @@ class UriTests(unittest.TestCase):
         self.assertEqual(c2["outbound"]["streamSettings"]["xhttpSettings"]["mode"], "auto")
 
     def test_reject_bad_and_private_hosts_and_encryption(self):
-        self.assertIsNone(parse_vless(vless(host="192.168.1.1")))
+        self.assertIsNone(parse_vless(vless(host="10.255.255.1")))
         self.assertIsNone(parse_vless(vless(host="127.0.0.1")))
         self.assertIsNone(parse_vless("trojan://" + U1 + "@198.51.100.10:443#x"))
         self.assertIsNone(parse_vless(vless(query="type=tcp&encryption=aes&security=tls")))
