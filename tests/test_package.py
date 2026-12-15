@@ -43,7 +43,7 @@ class ConfigTests(unittest.TestCase):
     def test_defaults_and_env_precedence(self):
         with tempfile.TemporaryDirectory() as td:
             cfg_path = Path(td) / "config.toml"
-            cfg_path.write_text('state_dir = "/tmp/a"\nmax_servers = 4\n[extra_sources]\n', encoding="utf-8")
+            cfg_path.write_text('state_dir = "/tmp/a"\nmax_servers = 4\n', encoding="utf-8")
             cfg = load_config(str(cfg_path))
             self.assertEqual(cfg.max_servers, 4)
             self.assertEqual(cfg.state_dir, "/tmp/a")
@@ -69,6 +69,17 @@ class ConfigTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"WL_EXTRA_SOURCES": "two=https://example.net/b.txt"}):
                 cfg2 = load_config()
             self.assertEqual(cfg2.extra_sources, [("two", ["https://example.net/b.txt"])])
+
+
+    def test_toml_fallback_parser(self):
+        from wl_checker.config import _parse_toml_fallback
+        raw = '# comment\nstate_dir = "/tmp/x" # tail\nmax_servers = 3\nmin_speed_mbps = 12.5\nbool = true\nextra_sources = [["id", ["https://example.org/a"]]]\n'
+        data = _parse_toml_fallback(raw)
+        self.assertEqual(data["state_dir"], "/tmp/x")
+        self.assertEqual(data["max_servers"], 3)
+        self.assertEqual(data["min_speed_mbps"], 12.5)
+        self.assertTrue(data["bool"])
+        self.assertEqual(data["extra_sources"], [["id", ["https://example.org/a"]]])
 
 
 class UriTests(unittest.TestCase):

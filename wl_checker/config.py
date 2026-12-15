@@ -85,22 +85,82 @@ _ENV_MAP = {
 }
 
 
+def _parse_toml_fallback(raw: str) -> dict[str, Any]:
+    """Minimal flat TOML parser for Python 3.10 (strings, numbers, booleans, JSON-compatible arrays)."""
+    data: dict[str, Any] = {}
+    for lineno, line in enumerate(raw.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        # strip trailing comments outside quotes
+        in_str = False
+        quote = ""
+        escaped = False
+        cut = len(stripped)
+        for i, ch in enumerate(stripped):
+            if escaped:
+                escaped = False
+                continue
+            if ch == "\\" and in_str:
+                escaped = True
+                continue
+            if in_str:
+                if ch == quote:
+                    in_str = False
+                continue
+            if ch in ("'", '"'):
+                in_str = True
+                quote = ch
+            elif ch == "#":
+                cut = i
+                break
+        stripped = stripped[:cut].strip()
+        if not stripped:
+            continue
+        if stripped.startswith("["):
+            raise ValueError("TOML tables are not supported on Python 3.10 (line %d)" % lineno)
+        key, sep, val = stripped.partition("=")
+        if not sep:
+            raise ValueError("invalid TOML line %d" % lineno)
+        key = key.strip()
+        val = val.strip()
+        try:
+            data[key] = json.loads(val)
+        except json.JSONDecodeError:
+            low = val.lower()
+            if low == "true":
+                data[key] = True
+            elif low == "false":
+                data[key] = False
+            else:
+                try:
+                    data[key] = int(val)
+                except ValueError:
+                    try:
+                        data[key] = float(val)
+                    except ValueError as exc:
+                        raise ValueError("unsupported TOML value on line %d" % lineno) from exc
+    return data
+
+
+def _parse_toml(raw: str) -> dict[str, Any]:
+    if tomllib is not None:
+        return tomllib.loads(raw)
+    return _parse_toml_fallback(raw)
+
+
 def _load_file(path: str) -> dict[str, Any]:
     p = Path(path)
     raw = p.read_text(encoding="utf-8")
     if p.suffix.lower() == ".json":
         data = json.loads(raw)
     elif p.suffix.lower() in (".toml", ".tml"):
-        if tomllib is None:
-            raise RuntimeError("TOML config requires Python 3.11+")
-        data = tomllib.loads(raw)
+        data = _parse_toml(raw)
     else:
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
-            if tomllib is None:
-                raise
-            data = tomllib.loads(raw)
+            data = _parse_toml(raw)
     if not isinstance(data, dict):
         raise ValueError("config root must be an object/table")
     return data
