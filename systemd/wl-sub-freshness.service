@@ -1,0 +1,16 @@
+# /etc/systemd/system/wl-sub-freshness.service
+[Unit]
+Description=Check WL publication and HTTPS subscription freshness
+After=network-online.target nginx.service x-ui.service wl-sub-aggregator.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/wl-sub/wl_freshness_probe.py
+Environment=WL_PROBE_HOST=panel.example.com
+TimeoutStartSec=40s
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wl-sub
+PrivateTmp=yes

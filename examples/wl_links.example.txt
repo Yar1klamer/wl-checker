@@ -1,0 +1,2 @@
+vless://11111111-2222-4333-8444-555555555555@198.51.100.10:443?type=tcp&security=tls&sni=example.org#%E2%9A%AA%20LTE%20%C2%B7%20%D0%91%D0%B5%D0%BB%D1%8B%D0%B5%20%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%B8%201%20%F0%9F%87%A9%F0%9F%87%AA
+vless://aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee@203.0.113.7:8443?type=ws&security=tls&sni=example.net#%E2%9A%AA%20LTE%20%C2%B7%20%D0%91%D0%B5%D0%BB%D1%8B%D0%B5%20%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%B8%202%20%F0%9F%87%B3%F0%9F%87%B1

@@ -1,0 +1,14 @@
+# /etc/systemd/system/wl-sub-aggregator.service
+# Прокси подписки 3x-ui с добавлением WL-ссылок (receiver/aggregator.py).
+[Unit]
+Description=WL VPN Subscription Aggregator (merges 3x-ui + WL top nodes)
+After=network.target x-ui.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/wl-sub/aggregator.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+# /etc/systemd/system/wl-sub-checker.service
+# Прогон WL-чекера (ранжирование + пуш) на стороне чекера.
+[Unit]
+Description=WL checker (white lists / LTE, ranked selection)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/opt/wl-checker/run.sh
+Nice=5
+MemoryMax=640M
+TasksMax=1024
+TimeoutStartSec=1800
+StandardOutput=append:/var/log/wl-checker/checker.log
+StandardError=append:/var/log/wl-checker/checker.log

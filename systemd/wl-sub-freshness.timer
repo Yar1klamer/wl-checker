@@ -1,0 +1,12 @@
+# /etc/systemd/system/wl-sub-freshness.timer
+[Unit]
+Description=Check WL subscription freshness every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=wl-sub-freshness.service
+
+[Install]
+WantedBy=timers.target
