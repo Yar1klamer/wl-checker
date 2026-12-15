@@ -1,0 +1,24 @@
+[Unit]
+Description=wl-checker white-list check run
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=wlchecker
+Group=wlchecker
+Environment=PYTHONUNBUFFERED=1
+Environment=WL_STATE_DIR=/var/lib/wl-sub
+Environment=WL_XRAY_BIN=/usr/local/bin/xray
+ExecStart=/usr/local/bin/wl-checker run --verbose
+Nice=5
+MemoryMax=640M
+TimeoutStartSec=1800
+StandardOutput=append:/var/log/wl-checker/checker.log
+StandardError=append:/var/log/wl-checker/checker.log
+
+# Optional hardening:
+# NoNewPrivileges=true
+# PrivateTmp=true
+# ProtectSystem=strict
+# ReadWritePaths=/var/lib/wl-sub

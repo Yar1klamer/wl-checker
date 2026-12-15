@@ -1,0 +1,19 @@
+{
+  "received_at_utc": "2026-01-01T12:00:05Z",
+  "source_host": "example-checker",
+  "pushed_at_utc": "2026-01-01T12:00:01Z",
+  "count": 2,
+  "status": {
+    "updated_at_utc": "2026-01-01T12:00:00Z",
+    "source_host": "example-checker",
+    "selected_count": 2,
+    "checker_freshness": {
+      "started_at_utc": "2026-01-01T11:59:17Z",
+      "completed_at_utc": "2026-01-01T12:00:00Z",
+      "last_success_at_utc": "2026-01-01T12:00:00Z",
+      "result": "ok",
+      "selected_count": 2,
+      "elapsed_sec": 43.0
+    }
+  }
+}

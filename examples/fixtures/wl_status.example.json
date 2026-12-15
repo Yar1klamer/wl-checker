@@ -1,0 +1,53 @@
+{
+  "updated_at_utc": "2026-01-01T12:00:00Z",
+  "source_host": "example-checker",
+  "run_mode": "aggressive",
+  "elapsed_sec": 42.5,
+  "sources_fetched": 2,
+  "total_unique": 12,
+  "tcp_alive": 5,
+  "xray_204_tested": 5,
+  "xray_204_alive": 3,
+  "cached_reverified": 1,
+  "fresh_speed_tested": 2,
+  "passed_speed_10mbps_yt": 2,
+  "selected_count": 2,
+  "selected": [
+    {
+      "index": 1,
+      "label": "⚪ LTE · Белые списки 1 🇩🇪",
+      "source": "example_source",
+      "host": "198.51.100.10",
+      "port": 443,
+      "net": "tcp",
+      "sec": "tls",
+      "exit_iso": "DE",
+      "tcp_ms": 42,
+      "ttfb_ms": 180,
+      "speed_mbps": 24.5,
+      "from_cache": false,
+      "orig_remark": "Example node DE",
+      "uri": "vless://11111111-2222-4333-8444-555555555555@198.51.100.10:443?type=tcp&security=tls&sni=example.org#%E2%9A%AA%20LTE%20%C2%B7%20%D0%91%D0%B5%D0%BB%D1%8B%D0%B5%20%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%B8%201%20%F0%9F%87%A9%F0%9F%87%AA"
+    },
+    {
+      "index": 2,
+      "label": "⚪ LTE · Белые списки 2 🇳🇱",
+      "source": "example_source",
+      "host": "203.0.113.7",
+      "port": 8443,
+      "net": "ws",
+      "sec": "tls",
+      "exit_iso": "NL",
+      "tcp_ms": 55,
+      "ttfb_ms": 210,
+      "speed_mbps": 18.0,
+      "from_cache": true,
+      "orig_remark": "Example node NL",
+      "uri": "vless://aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee@203.0.113.7:8443?type=ws&security=tls&sni=example.net#%E2%9A%AA%20LTE%20%C2%B7%20%D0%91%D0%B5%D0%BB%D1%8B%D0%B5%20%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%B8%202%20%F0%9F%87%B3%F0%9F%87%B1"
+    }
+  ],
+  "all_10mbps": [
+    {"source": "example_source", "host": "198.51.100.10", "exit_iso": "DE", "speed_mbps": 24.5, "ttfb_ms": 180, "from_cache": false, "remark": "Example node DE"},
+    {"source": "example_source", "host": "203.0.113.7", "exit_iso": "NL", "speed_mbps": 18.0, "ttfb_ms": 210, "from_cache": true, "remark": "Example node NL"}
+  ]
+}

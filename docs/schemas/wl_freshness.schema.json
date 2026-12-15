@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/wl-checker/wl_freshness.schema.json",
+  "title": "wl_freshness.json — publication and delivery freshness",
+  "type": "object",
+  "required": ["home_last_seen", "publication", "client"],
+  "properties": {
+    "home_last_seen": {
+      "type": ["object", "null"],
+      "properties": {
+        "started_at_utc": {"type": "string"},
+        "completed_at_utc": {"type": "string"},
+        "last_success_at_utc": {"type": ["string", "null"]},
+        "result": {"type": "string", "enum": ["ok", "empty", "error"]},
+        "selected_count": {"type": "integer", "minimum": 0},
+        "elapsed_sec": {"type": "number", "minimum": 0}
+      }
+    },
+    "publication": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": {"type": "string", "enum": ["ok", "stale", "unavailable", "error"]},
+        "age_seconds": {"type": "integer", "minimum": 0},
+        "published_count": {"type": "integer", "minimum": 0},
+        "reason": {"type": "string"}
+      }
+    },
+    "client": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": {"type": "string", "enum": ["ok", "error"]},
+        "checked_at_utc": {"type": "string"},
+        "last_success_at_utc": {"type": ["string", "null"]},
+        "wl_count": {"type": "integer", "minimum": 0},
+        "base_count": {"type": "integer", "minimum": 0},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}

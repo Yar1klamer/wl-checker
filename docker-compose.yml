@@ -1,0 +1,18 @@
+services:
+  wl-checker:
+    build: .
+    image: wl-checker:local
+    restart: "no"
+    environment:
+      WL_STATE_DIR: /var/lib/wl-sub
+      WL_XRAY_BIN: /usr/local/bin/xray
+      WL_SOURCE_HOST: docker-checker
+      # WL_PUSH_URL: https://collector.example.org/wl/push
+      # WL_PUSH_TOKEN: change-me
+    volumes:
+      - wl-state:/var/lib/wl-sub
+      - /usr/local/bin/xray:/usr/local/bin/xray:ro
+    command: ["run", "--verbose"]
+
+volumes:
+  wl-state:

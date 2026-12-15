@@ -1,0 +1,26 @@
+# wl-checker configuration example (all fields are optional).
+# Precedence: built-in defaults -> --config file -> WL_* environment variables.
+
+state_dir = "/var/lib/wl-sub"        # where JSON/link state files are written
+xray_bin = "/usr/local/bin/xray"     # Xray-core binary used for probes
+source_host = "wl-checker"           # name shown in wl_status.json
+min_speed_mbps = 10.0                # minimum measured download speed
+max_servers = 10                     # how many links end up in wl_links.txt
+max_204_test = 4000                  # cap of TCP-alive candidates for HTTP 204
+payload_bytes = 2500000              # speed-test download size
+pass_cache_ttl = 1800                # seconds a successful speed result is trusted
+fail_cache_ttl = 3600                # seconds a failed result is trusted
+batch_size = 80                      # outbounds per temporary Xray instance
+probe_threads = 32
+speed_threads = 10
+tcp_workers = 120
+tcp_timeout = 1.3
+
+# HTTP push adapter. Disabled by default: leave push_url unset for local-only mode.
+# push_url = "https://collector.example.org/wl/push"
+# push_token = "set-me-via-WL_PUSH_TOKEN-instead"
+# push_timeout = 15
+
+# v2whitelist_url = "https://raw.githubusercontent.com/..."
+# extra_sources = [["example_source", ["https://example.org/whitelist.txt"]]]
+# priority_order = ["example_source"]

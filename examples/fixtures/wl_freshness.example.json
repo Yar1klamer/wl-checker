@@ -1,0 +1,18 @@
+{
+  "home_last_seen": {
+    "started_at_utc": "2026-01-01T11:59:17Z",
+    "completed_at_utc": "2026-01-01T12:00:00Z",
+    "last_success_at_utc": "2026-01-01T12:00:00Z",
+    "result": "ok",
+    "selected_count": 2,
+    "elapsed_sec": 43.0
+  },
+  "publication": {"result": "ok", "age_seconds": 65, "published_count": 2},
+  "client": {
+    "result": "ok",
+    "checked_at_utc": "2026-01-01T12:01:00Z",
+    "last_success_at_utc": "2026-01-01T12:01:00Z",
+    "wl_count": 2,
+    "base_count": 3
+  }
+}

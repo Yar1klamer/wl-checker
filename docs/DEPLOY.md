@@ -1,5 +1,7 @@
 # Установка и эксплуатация
 
+> Modern deployment (systemd unit/timer, Docker, config reference): [deployment.md](deployment.md), [configuration.md](configuration.md), [checker.md](checker.md).
+
 Ниже — типовая схема из двух машин: **чекер** (с xray) и **приёмник** (рядом с
 3x-ui). Все пути и адреса — примеры; подставьте свои.
 

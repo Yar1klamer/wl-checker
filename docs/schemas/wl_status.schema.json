@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/wl-checker/wl_status.schema.json",
+  "title": "wl_status.json — local checker run report",
+  "type": "object",
+  "required": ["updated_at_utc", "source_host", "selected_count", "selected"],
+  "properties": {
+    "updated_at_utc": {"type": "string", "format": "date-time"},
+    "source_host": {"type": "string", "maxLength": 64},
+    "run_mode": {"type": "string", "enum": ["aggressive", "dry-run"]},
+    "elapsed_sec": {"type": "number", "minimum": 0},
+    "sources_fetched": {"type": "integer", "minimum": 0},
+    "total_unique": {"type": "integer", "minimum": 0},
+    "tcp_alive": {"type": "integer", "minimum": 0},
+    "xray_204_tested": {"type": "integer", "minimum": 0},
+    "xray_204_alive": {"type": "integer", "minimum": 0},
+    "cached_reverified": {"type": "integer", "minimum": 0},
+    "fresh_speed_tested": {"type": "integer", "minimum": 0},
+    "passed_speed_10mbps_yt": {"type": "integer", "minimum": 0},
+    "selected_count": {"type": "integer", "minimum": 0},
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "label", "source", "host", "port", "net", "sec", "speed_mbps", "uri"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 1},
+          "label": {"type": "string", "pattern": "^⚪ LTE · Белые списки [0-9]{1,2} "},
+          "source": {"type": "string"},
+          "host": {"type": "string"},
+          "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+          "net": {"type": "string", "enum": ["tcp", "ws", "grpc", "xhttp", "httpupgrade"]},
+          "sec": {"type": "string", "enum": ["none", "tls", "reality"]},
+          "exit_iso": {"type": "string", "maxLength": 2},
+          "tcp_ms": {"type": ["integer", "null"], "minimum": 0},
+          "ttfb_ms": {"type": ["integer", "null"], "minimum": 0},
+          "speed_mbps": {"type": "number", "minimum": 0},
+          "from_cache": {"type": "boolean"},
+          "orig_remark": {"type": "string"},
+          "uri": {"type": "string", "pattern": "^vless://"}
+        }
+      }
+    },
+    "all_10mbps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "host", "speed_mbps"],
+        "properties": {
+          "source": {"type": "string"},
+          "host": {"type": "string"},
+          "exit_iso": {"type": "string"},
+          "speed_mbps": {"type": "number"},
+          "ttfb_ms": {"type": ["integer", "null"]},
+          "from_cache": {"type": "boolean"},
+          "remark": {"type": "string"}
+        }
+      }
+    }
+  }
+}

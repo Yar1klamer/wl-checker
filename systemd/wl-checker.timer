@@ -1,0 +1,12 @@
+[Unit]
+Description=Run wl-checker every 15 minutes
+
+[Timer]
+OnBootSec=1min
+OnCalendar=*:0/15
+AccuracySec=30s
+RandomizedDelaySec=20
+Unit=wl-checker.service
+
+[Install]
+WantedBy=timers.target

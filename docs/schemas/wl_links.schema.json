@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/wl-checker/wl_links.schema.json",
+  "title": "wl_links.txt — one vless:// link per line",
+  "type": "string",
+  "description": "newline-separated list; each non-empty line must match the pattern and carry a neutral label without speed values",
+  "pattern": "^(vless://[^\\s#]+#⚪%20LTE%20·%20Белые%20списки%20[0-9]{1,2}%20[^\\s]+(\\n|$))*$"
+}

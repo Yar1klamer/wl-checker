@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 — modular package, CLI, schemas, push adapter
+
+- Split the monolithic checker into the `wl_checker` package (config, sources, uri, network, xray, speed, cache, ranking, publish, validation, pipeline, cli).
+- New `wl-checker` CLI: `run` (`--dry-run`, `--once`, `--source`, `--output-dir`, `--json`, `--no-push`), `print-config`, `healthcheck`, `validate`, `--version`.
+- JSON/TOML config + `WL_*` environment overrides; `push_token` is redacted by `print-config`.
+- Optional HTTP push adapter (HTTPS/Bearer, loopback HTTP allowed for tests) — disabled by default.
+- JSON schemas for `wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`, `wl_links.txt` and synthetic fixtures.
+- systemd units, Dockerfile, docker-compose, GitHub Actions CI on Python 3.10–3.13.
+- Offline test suite expanded to 27 tests.
+- Legacy `checker/checker.py` is now a compatibility shim delegating to the package; `checker/run.sh` and SSH receiver keep working.
+
+
+
 ## 2026-12-15 — первый публичный релиз
 
 - `checker/checker.py` — версия с ранжированием по надёжности (окно 48 ч):

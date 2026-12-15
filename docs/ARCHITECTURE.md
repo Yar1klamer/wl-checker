@@ -1,5 +1,27 @@
 # Архитектура WL-контура
 
+
+## Package layout (v2)
+
+| Module | Responsibility |
+|---|---|
+| `wl_checker/cli.py` | argument parsing, `run`, `print-config`, `healthcheck`, `validate` |
+| `wl_checker/config.py` | `Config` dataclass, defaults → JSON/TOML → `WL_*` env precedence |
+| `wl_checker/sources.py` | public index fetch/cache, source discovery/filtering |
+| `wl_checker/uri.py` | subscription decode, `vless://` parsing/normalization, host filtering |
+| `wl_checker/network.py` | TCP pre-check and curl/SOCKS5 probes |
+| `wl_checker/xray.py` | temporary Xray config generation, `-test` validation, bisect filtering |
+| `wl_checker/speed.py` | throughput estimate and speed/YouTube/country probe |
+| `wl_checker/cache.py` | TTL speed cache load/save |
+| `wl_checker/ranking.py` | reliability history, scoring, stable ordering, freshness marker |
+| `wl_checker/publish.py` | atomic local writes, optional HTTP push adapter |
+| `wl_checker/pipeline.py` | end-to-end orchestration (`run_check`, `run_with_status`) |
+| `wl_checker/validation.py` | offline link/label/forbidden-substring validator |
+| `wl_checker/models.py` | small dataclasses (`ProbeSummary`, `RunResult`) |
+
+Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py`, `wl_ranking.py` and as a compatibility shim (`checker.py` delegates to `wl_checker.pipeline`).
+
+
 ## Роли
 
 | Компонент | Где запускается | Назначение |
