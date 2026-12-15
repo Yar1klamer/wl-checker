@@ -6,7 +6,7 @@
 
 **Self-hosted white-list VLESS checker.** It collects public whitelist subscriptions, checks which servers actually work, measures speed and stability, keeps a small ranked list fresh, and publishes it as plain links plus JSON telemetry. It also includes an optional SSH receiver/aggregator for running the checker on one machine (home network or mobile link) while another machine serves the result.
 
-**Companion repositories:** [Yar1klamer/3x-ui](https://github.com/Yar1klamer/3x-ui) — unified fork of 3x-ui with the read-only White Lists tab, and [Yar1klamer/3xui-cascade](https://github.com/Yar1klamer/3xui-cascade) — deployment scripts for 3x-ui + Xray.
+**Companion repositories:** [Yar1klamer/3x-ui](https://github.com/Yar1klamer/3x-ui) — unified fork of 3x-ui with the editable White Lists tab (checker sources/settings, per-user WL, priority presets, usage tracking), and [Yar1klamer/3xui-cascade](https://github.com/Yar1klamer/3xui-cascade) — deployment scripts for 3x-ui + Xray.
 
 > **RU кратко:** автономный чекер «белых списков» для VLESS: собирает публичные подписки, проверяет TCP → HTTP 204 через Xray → скорость/YouTube/страну выхода, ранжирует с историей надёжности и публикует `wl_links.txt` + `wl_status.json`. Есть необязательный HTTP-push, Docker, systemd и SSH-приёмник. В публичных примерах — только синтетика (RFC 5737, фиктивные UUID).
 
@@ -21,7 +21,7 @@
 - **CLI**: `wl-checker run`, `--dry-run`, `--once`, `--source`, `--config`, `--verbose`, `--json`, `print-config`, `validate`, `healthcheck`, `--version`.
 - **Config**: JSON or TOML + `WL_*` environment overrides; secrets are redacted from `print-config`.
 - **Optional push adapter**: disabled unless `WL_PUSH_URL` is set; HTTPS + Bearer token; loopback HTTP allowed for tests.
-- **Deployment**: systemd service/timer, Dockerfile + compose, CI (Python 3.10–3.13), 27 offline tests.
+- **Deployment**: systemd service/timer, Dockerfile + compose, CI (Python 3.10–3.13), 29 offline tests.
 - **Formats**: JSON schemas in [`docs/schemas/`](docs/schemas/) and synthetic fixtures in [`examples/fixtures/`](examples/fixtures/).
 - **No third-party runtime dependencies** — Python standard library, `curl`, Xray-core.
 
@@ -85,6 +85,9 @@ Default directory: `/var/lib/wl-sub` (set `state_dir` / `WL_STATE_DIR`).
 | `speed_cache.json` | speed results with TTLs (internal) |
 | `subscriptions_cache.json` | last successfully fetched public index |
 | `wl_remote_status.json` | written by the receiver, not the checker |
+| `checker_config.json` | optional config written by the 3x-ui WL tab; loaded automatically when no explicit `--config`/`WL_CONFIG` is set |
+
+`panel-settings.json` and `wl-usage.json` are also written by the panel in the same directory and are not produced by the checker.
 
 Schemas: [docs/schemas.md](docs/schemas.md).
 
@@ -104,9 +107,11 @@ max_servers = 10
 
 Every key can be set through `WL_*` env vars (`WL_STATE_DIR`, `WL_XRAY_BIN`, `WL_MIN_SPEED_MBPS`, `WL_MAX_SERVERS`, `WL_PUSH_URL`, `WL_PUSH_TOKEN`, …). Full table: [docs/configuration.md](docs/configuration.md); example: [`examples/config.example.toml`](examples/config.example.toml).
 
+When the 3x-ui panel uses this checker, its editable [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) writes `checker_config.json` into the state directory. `wl-checker` loads it automatically when neither `--config` nor `WL_CONFIG` is set; `panel-settings.json` and `wl-usage.json` are managed by the panel.
+
 ## Push and receiver
 
-- **Local-only mode (default)** — no `push_url`, files stay on the machine. The panel’s read-only [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) can read `wl_status.json` / `wl_remote_status.json` directly from the state directory.
+- **Local-only mode (default)** — no `push_url`, files stay on the machine. The panel’s editable [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) can read `wl_status.json` / `wl_remote_status.json` from the state directory; it writes `checker_config.json` there, which `wl-checker` loads automatically when no explicit config is given.
 - **HTTP push** — `WL_PUSH_URL` + `WL_PUSH_TOKEN`; POST JSON `{source_host, links, status}` with Bearer auth; `--no-push` disables it for one run.
 - **SSH receiver (bundled)** — `receiver/wl-receive.py` validates pushed links/labels (rejects forbidden substrings and speed values in labels), atomically writes `wl_links.txt` and `wl_remote_status.json`; `receiver/aggregator.py` renders the subscription; `receiver/wl_freshness_probe.py` checks delivery and writes `wl_freshness.json`. Legacy flow is documented in [docs/DEPLOY.md](docs/DEPLOY.md); deployment with systemd/Docker is in [docs/deployment.md](docs/deployment.md).
 
@@ -150,7 +155,7 @@ Dockerfile, docker-compose.yml, pyproject.toml
 
 ```bash
 python3 -m pip install -e .
-python3 -m unittest discover -s tests -v      # 27 offline tests
+python3 -m unittest discover -s tests -v      # 29 offline tests
 python3 -m pytest -q tests                    # optional runner
 python3 -m wl_checker --healthcheck
 ```

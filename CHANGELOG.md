@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — интеграция с панелью 3x-ui
+
+- `wl-checker` автоматически читает `checker_config.json` из `state_dir`, если не заданы `--config`/`WL_CONFIG`.
+- Поддержаны `use_index`, `whitelist_source_ids` и `extra_sources` из настроек панели; источники фильтруются по ID.
+- Офлайн-тесты: 29.
+
 ## 2.0.0 — modular package, CLI, schemas, push adapter
 
 - Split the monolithic checker into the `wl_checker` package (config, sources, uri, network, xray, speed, cache, ranking, publish, validation, pipeline, cli).

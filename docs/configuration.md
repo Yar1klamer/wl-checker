@@ -3,7 +3,7 @@
 `wl-checker` reads its configuration in three layers (later wins):
 
 1. Built-in defaults (`wl_checker/config.py`).
-2. Optional JSON or TOML file passed with `--config FILE` (or `WL_CONFIG` is not used — pass the flag explicitly).
+2. Optional JSON or TOML file: `--config FILE`, then `WL_CONFIG`, otherwise `checker_config.json` from `state_dir` if it exists.
 3. Environment variables with the `WL_` prefix.
 
 Secrets belong in environment variables or a root-only env file, never in git. `wl-checker print-config` redacts `push_token`.
@@ -30,11 +30,15 @@ Secrets belong in environment variables or a root-only env file, never in git. `
 | `tcp_workers` | `WL_TCP_WORKERS` | int | `120` | Parallel TCP pre-check workers |
 | `tcp_timeout` | `WL_TCP_TIMEOUT` | float | `1.3` | TCP connect timeout, seconds |
 | `v2whitelist_url` | `WL_V2WHITELIST_URL` | str | public index URL | JSON index of public white-list subscriptions |
+| `use_index` | `WL_USE_INDEX` | bool | `true` | Use the public whitelist index (`v2whitelist_url`) |
+| `whitelist_source_ids` | `WL_WHITELIST_SOURCE_IDS` | list | `[]` | Restrict probing to these source IDs (comma-separated in env) |
 | `extra_sources` | `WL_EXTRA_SOURCES` | list | bundled list | Extra `[id, [url, ...]]` sources; env format `id=url;id2=url2` |
 | `priority_order` | — | list | bundled list | Order of source ids when probing candidates |
 | `push_url` | `WL_PUSH_URL` | str/null | unset | Optional HTTP POST endpoint for the result payload |
 | `push_token` | `WL_PUSH_TOKEN` | str/null | unset | Optional Bearer token for `push_url` |
 | `push_timeout` | — | int | `15` | Push timeout in seconds |
+
+When no explicit config is passed, `checker_config.json` from `state_dir` is used. The editable 3x-ui White Lists tab writes this file together with `panel-settings.json` and `wl-usage.json`.
 
 ## HTTP push adapter
 

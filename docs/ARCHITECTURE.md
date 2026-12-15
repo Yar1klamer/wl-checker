@@ -50,7 +50,7 @@ Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py
  aggregator.py (127.0.0.1:WL_LISTEN_PORT) ──► nginx ──► клиентская подписка
         │
         ▼
- 3x-ui вкладка «Белые списки» (читает state-каталог и БД, только чтение)
+ 3x-ui вкладка «Белые списки» (читает state-каталог и БД, пишет настройки/статистику в state-каталог)
 ```
 
 ## Файлы состояния (`WL_STATE_DIR`, по умолчанию `/var/lib/wl-sub`)
@@ -66,6 +66,9 @@ Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py
 | `speed_cache.json` | checker | кэш замеров скорости (TTL 30/60 мин) |
 | `last_remote_push.ts` | receiver | epoch-время последнего успешного пуша |
 | `wl_freshness.json` | freshness probe | состояние публикации и HTTPS-проверки |
+| `checker_config.json` | 3x-ui WL-вкладка | конфигурация `wl-checker` (лимиты, источники, пресеты); читается автоматически из `state_dir` |
+| `panel-settings.json` | 3x-ui WL-вкладка | источники, пресеты, WL-тумблеры пользователей |
+| `wl-usage.json` | 3x-ui WL-вкладка | статистика запросов подписки (`subId`, IP/UA, WL, пресет) |
 
 ## Правила отбора
 

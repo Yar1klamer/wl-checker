@@ -20,7 +20,7 @@ Required: `updated_at_utc`, `source_host`, `selected_count`, `selected`. Key fie
 - `selected[]`: `index`, `label`, `source`, `host`, `port`, `net`, `sec`, `exit_iso`, `tcp_ms`, `ttfb_ms`, `speed_mbps`, `from_cache`, `orig_remark`, `uri`.
 - `all_10mbps[]`: compact list of all passing candidates (no full URIs).
 
-Field aliases seen in tooling: `passed_speed_10mbps_yt` may be treated as `passed_speed`, `cached_reverified` as cached-good count; `source_host` may be displayed as checker name. The panel’s White Lists tab reads the files defensively: a missing file or malformed JSON produces an empty state, never a crash.
+Field aliases seen in tooling: `passed_speed_10mbps_yt` may be treated as `passed_speed`, `cached_reverified` as cached-good count; `source_host` may be displayed as checker name. The panel’s White Lists tab reads the files defensively: a missing file or malformed JSON produces an empty state, never a crash. The editable panel tab also writes `panel-settings.json`, `checker_config.json` and `wl-usage.json` into the same directory.
 
 ## `wl_remote_status.json`
 
