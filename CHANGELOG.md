@@ -1,4 +1,4 @@
-# Changelog
+# История изменений
 
 ## Unreleased — интеграция с панелью 3x-ui
 
@@ -6,16 +6,16 @@
 - Поддержаны `use_index`, `whitelist_source_ids` и `extra_sources` из настроек панели; источники фильтруются по ID.
 - Офлайн-тесты: 29.
 
-## 2.0.0 — modular package, CLI, schemas, push adapter
+## 2.0.0 — модульный пакет, CLI, схемы, push-адаптер
 
-- Split the monolithic checker into the `wl_checker` package (config, sources, uri, network, xray, speed, cache, ranking, publish, validation, pipeline, cli).
-- New `wl-checker` CLI: `run` (`--dry-run`, `--once`, `--source`, `--output-dir`, `--json`, `--no-push`), `print-config`, `healthcheck`, `validate`, `--version`.
-- JSON/TOML config + `WL_*` environment overrides; `push_token` is redacted by `print-config`.
-- Optional HTTP push adapter (HTTPS/Bearer, loopback HTTP allowed for tests) — disabled by default.
-- JSON schemas for `wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`, `wl_links.txt` and synthetic fixtures.
-- systemd units, Dockerfile, docker-compose, GitHub Actions CI on Python 3.10–3.13.
-- Offline test suite expanded to 27 tests.
-- Legacy `checker/checker.py` is now a compatibility shim delegating to the package; `checker/run.sh` and SSH receiver keep working.
+- Монолитный чекер разбит на пакет `wl_checker` (config, sources, uri, network, xray, speed, cache, ranking, publish, validation, pipeline, cli).
+- Новый CLI `wl-checker`: `run` (`--dry-run`, `--once`, `--source`, `--output-dir`, `--json`, `--no-push`), `print-config`, `healthcheck`, `validate`, `--version`.
+- Конфигурация JSON/TOML + переопределения окружения `WL_*`; `push_token` скрывается в `print-config`.
+- Необязательный HTTP push-адаптер (HTTPS/Bearer, loopback HTTP разрешён для тестов) — выключен по умолчанию.
+- JSON-схемы для `wl_status.json`, `wl_remote_status.json`, `wl_freshness.json`, `wl_links.txt` и синтетические фикстуры.
+- Юниты systemd, Dockerfile, docker-compose, CI GitHub Actions на Python 3.10–3.13.
+- Набор офлайн-тестов расширен до 27 тестов.
+- Старый `checker/checker.py` теперь шим совместимости, делегирующий пакету; `checker/run.sh` и SSH-приёмник продолжают работать.
 
 
 

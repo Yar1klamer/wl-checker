@@ -1,49 +1,49 @@
-# JSON schemas and state files
+# JSON-схемы и файлы состояния
 
-Machine-readable schemas live in [`docs/schemas/`](schemas/) (JSON Schema draft 2020-12) and synthetic examples in [`examples/fixtures/`](../examples/fixtures/). All addresses in examples are documentation ranges (RFC 5737), all UUIDs are fake.
+Машиночитаемые схемы лежат в [`docs/schemas/`](schemas/) (JSON Schema draft 2020-12), синтетические примеры — в [`examples/fixtures/`](../examples/fixtures/). Все адреса в примерах — документационные диапазоны (RFC 5737), все UUID фиктивные.
 
-| File | Schema | Producer | Purpose |
+| Файл | Схема | Кто создаёт | Назначение |
 |---|---|---|---|
-| `wl_status.json` | [`wl_status.schema.json`](schemas/wl_status.schema.json) | checker (`pipeline.py`) | last local run summary, selected metadata, all passing candidates |
-| `wl_remote_status.json` | [`wl_remote_status.schema.json`](schemas/wl_remote_status.schema.json) | receiver | last accepted push: links count + embedded status/freshness |
-| `wl_freshness.json` | [`wl_freshness.schema.json`](schemas/wl_freshness.schema.json) | freshness probe | delivery status (HTTPS subscription, base profiles, WL links) |
-| `wl_links.txt` | [`wl_links.schema.json`](schemas/wl_links.schema.json) | checker / receiver | final `vless://` links, one per line, neutral labels |
-| `wl_checker_freshness.json` | inline `wl_freshness` fragment | checker | last run marker (`started_at_utc`, `result`, `selected_count`, `elapsed_sec`) |
-| `wl_rank_history.json` | internal | checker | reliability events keyed by sha256(profile key), bounded 48 h |
-| `speed_cache.json` | internal | checker | per-key speed result, `passed`, `speed_mbps`, `exit_iso`, `tested_at` |
+| `wl_status.json` | [`wl_status.schema.json`](schemas/wl_status.schema.json) | чекер (`pipeline.py`) | сводка последнего локального прогона, метаданные выбранных, все прошедшие кандидаты |
+| `wl_remote_status.json` | [`wl_remote_status.schema.json`](schemas/wl_remote_status.schema.json) | приёмник | последний принятый push: число ссылок + встроенные status/freshness |
+| `wl_freshness.json` | [`wl_freshness.schema.json`](schemas/wl_freshness.schema.json) | freshness-probe | состояние доставки (HTTPS-подписка, базовые профили, WL-ссылки) |
+| `wl_links.txt` | [`wl_links.schema.json`](schemas/wl_links.schema.json) | чекер / приёмник | итоговые ссылки `vless://`, по одной в строке, нейтральные метки |
+| `wl_checker_freshness.json` | inline-фрагмент `wl_freshness` | чекер | маркер последнего прогона (`started_at_utc`, `result`, `selected_count`, `elapsed_sec`) |
+| `wl_rank_history.json` | внутренний | чекер | события надёжности по ключу sha256(профиль), окно 48 ч |
+| `speed_cache.json` | внутренний | чекер | результат скорости по ключу: `passed`, `speed_mbps`, `exit_iso`, `tested_at` |
 
 ## `wl_status.json`
 
-Required: `updated_at_utc`, `source_host`, `selected_count`, `selected`. Key fields:
+Обязательные: `updated_at_utc`, `source_host`, `selected_count`, `selected`. Ключевые поля:
 
-- `run_mode`: `aggressive` or `dry-run`.
+- `run_mode`: `aggressive` или `dry-run`.
 - `selected[]`: `index`, `label`, `source`, `host`, `port`, `net`, `sec`, `exit_iso`, `tcp_ms`, `ttfb_ms`, `speed_mbps`, `from_cache`, `orig_remark`, `uri`.
-- `all_10mbps[]`: compact list of all passing candidates (no full URIs).
+- `all_10mbps[]`: компактный список всех прошедших кандидатов (без полных URI).
 
-Field aliases seen in tooling: `passed_speed_10mbps_yt` may be treated as `passed_speed`, `cached_reverified` as cached-good count; `source_host` may be displayed as checker name. The panel’s White Lists tab reads the files defensively: a missing file or malformed JSON produces an empty state, never a crash. The editable panel tab also writes `panel-settings.json`, `checker_config.json` and `wl-usage.json` into the same directory.
+Псевдонимы полей, встречающиеся в инструментах: `passed_speed_10mbps_yt` может трактоваться как `passed_speed`, `cached_reverified` — как число кэшированно-успешных; `source_host` может отображаться как имя чекера. Вкладка «Белые списки» читает файлы осторожно: отсутствующий файл или некорректный JSON дают пустое состояние, а не падение. Редактируемая вкладка также пишет `panel-settings.json`, `checker_config.json` и `wl-usage.json` в тот же каталог.
 
 ## `wl_remote_status.json`
 
-Written by the receiver after validation. Required: `received_at_utc`, `source_host`, `count` (0…20), `status`. `status` embeds the pushed checker status and, when present, `checker_freshness` with the same shape as `wl_checker_freshness.json`. `pushed_at_utc` is optional.
+Пишется приёмником после валидации. Обязательные: `received_at_utc`, `source_host`, `count` (0…20), `status`. `status` содержит присланный статус чекера и, если есть, `checker_freshness` той же формы, что `wl_checker_freshness.json`. `pushed_at_utc` необязателен.
 
 ## `wl_freshness.json`
 
-- `home_last_seen`: last `checker_freshness` marker relayed from the remote status, or `null`.
-- `publication.result`: `ok`, `stale`, `unavailable` or `error`; optional `age_seconds`, `published_count`, `reason`.
-- `client.result`: `ok`/`error`; optional `checked_at_utc`, `last_success_at_utc`, `wl_count`, `base_count`, `reason`.
+- `home_last_seen`: последний маркер `checker_freshness`, переданный из remote-статуса, или `null`.
+- `publication.result`: `ok`, `stale`, `unavailable` или `error`; необязательные `age_seconds`, `published_count`, `reason`.
+- `client.result`: `ok`/`error`; необязательные `checked_at_utc`, `last_success_at_utc`, `wl_count`, `base_count`, `reason`.
 
 ## `wl_links.txt`
 
-One `vless://` URI per line. Each fragment is URL-encoded `⚪ LTE · Белые списки <N> <flag>`, where `<N>` is 1…20 and `<flag>` is a regional-indicator pair or `🌐`. Speed values (`mbps`) are forbidden in labels. An empty file is valid when no candidates passed.
+Один URI `vless://` на строку. Каждый fragment — URL-кодированная строка `⚪ LTE · Белые списки <N> <flag>`, где `<N>` от 1 до 20, а `<flag>` — пара региональных индикаторов или `🌐`. Значения скорости (`mbps`) в метках запрещены. Пустой файл допустим, если ни один кандидат не прошёл.
 
-## Validation
+## Валидация
 
 ```bash
 wl-checker validate /var/lib/wl-sub/wl_links.txt
 python3 -m json.tool /var/lib/wl-sub/wl_status.json >/dev/null
 ```
 
-The repository tests parse every schema and fixture (`tests/test_package.py`). To validate instances with `jsonschema` (optional dependency):
+Тесты репозитория разбирают каждую схему и фикстуру (`tests/test_package.py`). Для проверки экземпляров через `jsonschema` (необязательная зависимость):
 
 ```bash
 python3 -m pip install jsonschema

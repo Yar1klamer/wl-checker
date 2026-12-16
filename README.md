@@ -4,62 +4,60 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
-**Self-hosted white-list VLESS checker.** It collects public whitelist subscriptions, checks which servers actually work, measures speed and stability, keeps a small ranked list fresh, and publishes it as plain links plus JSON telemetry. It also includes an optional SSH receiver/aggregator for running the checker on one machine (home network or mobile link) while another machine serves the result.
+**Автономный чекер «белых списков» для VLESS.** Он собирает публичные подписки «белых списков», проверяет, какие серверы реально работают, измеряет скорость и стабильность, поддерживает небольшой ранжированный список актуальным и публикует его в виде обычных ссылок и JSON-телеметрии. Включает необязательный SSH-приёмник/агрегатор: чекер может работать на одной машине (домашняя сеть или мобильный интернет), а результат отдаёт другая машина.
 
-**Companion repositories:** [Yar1klamer/3x-ui](https://github.com/Yar1klamer/3x-ui) — unified fork of 3x-ui with the editable White Lists tab (checker sources/settings, per-user WL, priority presets, usage tracking), and [Yar1klamer/3xui-cascade](https://github.com/Yar1klamer/3xui-cascade) — deployment scripts for 3x-ui + Xray.
-
-> **RU кратко:** автономный чекер «белых списков» для VLESS: собирает публичные подписки, проверяет TCP → HTTP 204 через Xray → скорость/YouTube/страну выхода, ранжирует с историей надёжности и публикует `wl_links.txt` + `wl_status.json`. Есть необязательный HTTP-push, Docker, systemd и SSH-приёмник. В публичных примерах — только синтетика (RFC 5737, фиктивные UUID).
+**Парные репозитории:** [Yar1klamer/3x-ui](https://github.com/Yar1klamer/3x-ui) — единый форк 3x-ui с редактируемой вкладкой «Белые списки» (источники и настройки чекеров, WL по пользователям, пресеты приоритета, статистика), и [Yar1klamer/3xui-cascade](https://github.com/Yar1klamer/3xui-cascade) — скрипты развёртывания 3x-ui + Xray.
 
 ---
 
-## Features
+## Возможности
 
-- **Modular Python package** (`wl_checker/`): config, sources, URI parsing, network, Xray, speed, cache, ranking, publish, pipeline, CLI.
-- **Honest measurements**: TCP pre-check → Xray `generate_204` → Cloudflare download ≥ 10 Mbit/s → YouTube 204 → exit country; RU exit needs Instagram reachability.
-- **Bounded state**: TTL speed cache, 48-hour reliability history (≤12 events per profile), atomic writes.
-- **Stable ranking**: reliability dominates, scores are bucketed, previous order is the tie-breaker.
+- **Модульный Python-пакет** (`wl_checker/`): конфигурация, источники, разбор URI, сеть, Xray, скорость, кэш, ранжирование, публикация, конвейер, CLI.
+- **Честные измерения**: TCP-предпроверка → Xray `generate_204` → загрузка с Cloudflare ≥ 10 Мбит/с → YouTube 204 → страна выхода; для выхода через РФ дополнительно нужна доступность Instagram.
+- **Ограниченное состояние**: TTL-кэш скорости, 48-часовая история надёжности (≤12 событий на профиль), атомарная запись.
+- **Стабильное ранжирование**: надёжность доминирует, оценки квантуются, прежний порядок разрешает ничьи.
 - **CLI**: `wl-checker run`, `--dry-run`, `--once`, `--source`, `--config`, `--verbose`, `--json`, `print-config`, `validate`, `healthcheck`, `--version`.
-- **Config**: JSON or TOML + `WL_*` environment overrides; secrets are redacted from `print-config`.
-- **Optional push adapter**: disabled unless `WL_PUSH_URL` is set; HTTPS + Bearer token; loopback HTTP allowed for tests.
-- **Deployment**: systemd service/timer, Dockerfile + compose, CI (Python 3.10–3.13), 29 offline tests.
-- **Formats**: JSON schemas in [`docs/schemas/`](docs/schemas/) and synthetic fixtures in [`examples/fixtures/`](examples/fixtures/).
-- **No third-party runtime dependencies** — Python standard library, `curl`, Xray-core.
+- **Конфигурация**: JSON или TOML + переопределения переменными `WL_*`; секреты скрываются в `print-config`.
+- **Необязательный push-адаптер**: выключен, если не задан `WL_PUSH_URL`; HTTPS + Bearer-токен; loopback HTTP разрешён для тестов.
+- **Развёртывание**: systemd-сервис/таймер, Dockerfile + compose, CI (Python 3.10–3.13), 29 офлайн-тестов.
+- **Форматы**: JSON-схемы в [`docs/schemas/`](docs/schemas/) и синтетические примеры в [`examples/fixtures/`](examples/fixtures/).
+- **Без сторонних runtime-зависимостей** — стандартная библиотека Python, `curl`, Xray-core.
 
-## How it works
+## Как это работает
 
 ```text
- public WL index ─┐
- extra_sources ───┴─► fetch & dedup ─► TCP check ─► Xray HTTP 204 ─► speed + YouTube + country
-                                                                          │
-        wl_links.txt ◄─ labels ◄─ select top N ◄─ ranking ◄─ reliability history / TTL cache
+ публичный WL-индекс ─┐
+ extra_sources ───────┴─► загрузка и дедупликация ─► TCP-проверка ─► Xray HTTP 204 ─► скорость + YouTube + страна
+                                                                                              │
+        wl_links.txt ◄─ метки ◄─ выбор top N ◄─ ранжирование ◄─ история надёжности / TTL-кэш
         wl_status.json
-        optional HTTPS push ─► collector / SSH receiver ─► wl_remote_status.json
+        необязательный HTTPS-push ─► коллектор / SSH-приёмник ─► wl_remote_status.json
 ```
 
-Details: [architecture](docs/ARCHITECTURE.md) · [checker pipeline](docs/checker.md) · [configuration](docs/configuration.md) · [deployment](docs/deployment.md) · [schemas](docs/schemas.md).
+Подробности: [архитектура](docs/ARCHITECTURE.md) · [конвейер чекера](docs/checker.md) · [конфигурация](docs/configuration.md) · [развёртывание](docs/deployment.md) · [схемы](docs/schemas.md).
 
-## Quick start
+## Быстрый старт
 
 ```bash
 git clone https://github.com/Yar1klamer/wl-checker.git
 cd wl-checker
-python3 -m pip install -e .          # installs the `wl-checker` command
+python3 -m pip install -e .          # устанавливает команду `wl-checker`
 
 wl-checker --version
 wl-checker --print-config
 wl-checker validate examples/wl_links.example.txt
 
-# safe test: temporary state directory, no push
+# безопасный тест: временный каталог состояния, без push
 wl-checker run --dry-run --verbose
 
-# real run
+# реальный запуск
 sudo mkdir -p /var/lib/wl-sub && sudo chown "$USER" /var/lib/wl-sub
 wl-checker run --verbose
 ```
 
-Requirements: Python ≥ 3.10, `curl`, Xray-core binary at `/usr/local/bin/xray` (override with `--config`/`WL_XRAY_BIN`). `wl-checker healthcheck` reports missing pieces.
+Требования: Python ≥ 3.10, `curl`, бинарник Xray-core в `/usr/local/bin/xray` (переопределяется через `--config`/`WL_XRAY_BIN`). `wl-checker healthcheck` сообщает о недостающих компонентах.
 
-### CLI reference
+### Справочник CLI
 
 ```text
 wl-checker run [--once] [--dry-run] [--source ID]... [--output-dir DIR]
@@ -70,30 +68,30 @@ wl-checker validate FILE... [--forbid SUBSTRING]
 wl-checker --version | --print-config | --healthcheck | --help
 ```
 
-Exit codes: `0` success, `1` validation/health failure or runtime error, `2` usage error.
+Коды выхода: `0` — успех, `1` — ошибка валидации/healthcheck или ошибка выполнения, `2` — ошибка использования CLI.
 
-## Output files
+## Выходные файлы
 
-Default directory: `/var/lib/wl-sub` (set `state_dir` / `WL_STATE_DIR`).
+Каталог по умолчанию: `/var/lib/wl-sub` (задаётся через `state_dir` / `WL_STATE_DIR`).
 
-| File | What it contains |
+| Файл | Что содержит |
 |---|---|
-| `wl_links.txt` | up to `max_servers` `vless://` links, label `⚪ LTE · Белые списки N <flag>`; kept unchanged when a run finds zero servers |
-| `wl_status.json` | run summary, selected metadata, all candidates passing speed checks |
-| `wl_checker_freshness.json` | last run marker: timestamps, `result`, `selected_count` |
-| `wl_rank_history.json` | bounded reliability events (internal) |
-| `speed_cache.json` | speed results with TTLs (internal) |
-| `subscriptions_cache.json` | last successfully fetched public index |
-| `wl_remote_status.json` | written by the receiver, not the checker |
-| `checker_config.json` | optional config written by the 3x-ui WL tab; loaded automatically when no explicit `--config`/`WL_CONFIG` is set |
+| `wl_links.txt` | до `max_servers` ссылок `vless://`, метка `⚪ LTE · Белые списки N <flag>`; не меняется, если прогон не нашёл ни одного сервера |
+| `wl_status.json` | сводка прогона, метаданные выбранных серверов, все кандидаты, прошедшие проверку скорости |
+| `wl_checker_freshness.json` | маркер последнего прогона: метки времени, `result`, `selected_count` |
+| `wl_rank_history.json` | ограниченная история надёжности (внутренний) |
+| `speed_cache.json` | результаты замеров скорости с TTL (внутренний) |
+| `subscriptions_cache.json` | последний успешно загруженный публичный индекс |
+| `wl_remote_status.json` | пишет приёмник, а не чекер |
+| `checker_config.json` | необязательная конфигурация, которую пишет WL-вкладка 3x-ui; загружается автоматически, если не заданы `--config`/`WL_CONFIG` |
 
-`panel-settings.json` and `wl-usage.json` are also written by the panel in the same directory and are not produced by the checker.
+`panel-settings.json` и `wl-usage.json` тоже пишет панель в тот же каталог; чекер их не создаёт.
 
-Schemas: [docs/schemas.md](docs/schemas.md).
+Схемы: [docs/schemas.md](docs/schemas.md).
 
-## Configuration
+## Конфигурация
 
-Minimal `config.toml`:
+Минимальный `config.toml`:
 
 ```toml
 state_dir = "/var/lib/wl-sub"
@@ -102,78 +100,78 @@ source_host = "my-checker"
 min_speed_mbps = 10.0
 max_servers = 10
 # push_url = "https://collector.example.org/wl/push"
-# push_token = "prefer WL_PUSH_TOKEN env instead"
+# push_token = "лучше задать через переменную WL_PUSH_TOKEN"
 ```
 
-Every key can be set through `WL_*` env vars (`WL_STATE_DIR`, `WL_XRAY_BIN`, `WL_MIN_SPEED_MBPS`, `WL_MAX_SERVERS`, `WL_PUSH_URL`, `WL_PUSH_TOKEN`, …). Full table: [docs/configuration.md](docs/configuration.md); example: [`examples/config.example.toml`](examples/config.example.toml).
+Каждый ключ можно задать через переменные окружения `WL_*` (`WL_STATE_DIR`, `WL_XRAY_BIN`, `WL_MIN_SPEED_MBPS`, `WL_MAX_SERVERS`, `WL_PUSH_URL`, `WL_PUSH_TOKEN`, …). Полная таблица: [docs/configuration.md](docs/configuration.md); пример: [`examples/config.example.toml`](examples/config.example.toml).
 
-When the 3x-ui panel uses this checker, its editable [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) writes `checker_config.json` into the state directory. `wl-checker` loads it automatically when neither `--config` nor `WL_CONFIG` is set; `panel-settings.json` and `wl-usage.json` are managed by the panel.
+Когда панель 3x-ui использует этот чекер, её редактируемая [вкладка «Белые списки»](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) пишет `checker_config.json` в каталог состояния. `wl-checker` загружает его автоматически, если не заданы ни `--config`, ни `WL_CONFIG`; `panel-settings.json` и `wl-usage.json` управляются панелью.
 
-## Push and receiver
+## Push и приёмник
 
-- **Local-only mode (default)** — no `push_url`, files stay on the machine. The panel’s editable [White Lists tab](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) can read `wl_status.json` / `wl_remote_status.json` from the state directory; it writes `checker_config.json` there, which `wl-checker` loads automatically when no explicit config is given.
-- **HTTP push** — `WL_PUSH_URL` + `WL_PUSH_TOKEN`; POST JSON `{source_host, links, status}` with Bearer auth; `--no-push` disables it for one run.
-- **SSH receiver (bundled)** — `receiver/wl-receive.py` validates pushed links/labels (rejects forbidden substrings and speed values in labels), atomically writes `wl_links.txt` and `wl_remote_status.json`; `receiver/aggregator.py` renders the subscription; `receiver/wl_freshness_probe.py` checks delivery and writes `wl_freshness.json`. Legacy flow is documented in [docs/DEPLOY.md](docs/DEPLOY.md); deployment with systemd/Docker is in [docs/deployment.md](docs/deployment.md).
+- **Только локальный режим (по умолчанию)** — `push_url` не задан, файлы остаются на машине. Редактируемая [вкладка «Белые списки»](https://github.com/Yar1klamer/3x-ui/blob/main/WL-TAB.md) панели может читать `wl_status.json` / `wl_remote_status.json` из каталога состояния; она пишет туда `checker_config.json`, который `wl-checker` загружает автоматически, если явная конфигурация не задана.
+- **HTTP push** — `WL_PUSH_URL` + `WL_PUSH_TOKEN`; POST JSON `{source_host, links, status}` с Bearer-авторизацией; `--no-push` отключает отправку на один запуск.
+- **SSH-приёмник (в комплекте)** — `receiver/wl-receive.py` проверяет присланные ссылки/метки (отклоняет запрещённые подстроки и значения скорости в метках) и атомарно пишет `wl_links.txt` и `wl_remote_status.json`; `receiver/aggregator.py` отдаёт подписку; `receiver/wl_freshness_probe.py` проверяет доставку и пишет `wl_freshness.json`. Старый поток описан в [docs/DEPLOY.md](docs/DEPLOY.md); развёртывание через systemd/Docker — в [docs/deployment.md](docs/deployment.md).
 
-## Deployment
+## Развёртывание
 
-- **systemd**: install package in a venv, copy `systemd/wl-checker.service` and `systemd/wl-checker.timer` (every 15 minutes), enable the timer. Legacy units (`wl-sub-*.service`) still work through the `checker/checker.py` compatibility shim.
-- **Docker**: `docker compose build && docker compose run --rm wl-checker run --verbose` — mount Xray and a state volume; the image runs as UID 10001.
-- **CI**: `.github/workflows/ci.yml` runs offline tests on Python 3.10–3.13 plus byte-compile and shell syntax checks.
+- **systemd**: установите пакет в venv, скопируйте `systemd/wl-checker.service` и `systemd/wl-checker.timer` (каждые 15 минут), включите таймер. Старые юниты (`wl-sub-*.service`) продолжают работать через шим совместимости `checker/checker.py`.
+- **Docker**: `docker compose build && docker compose run --rm wl-checker run --verbose` — смонтируйте Xray и том состояния; образ работает под UID 10001.
+- **CI**: `.github/workflows/ci.yml` запускает офлайн-тесты на Python 3.10–3.13, а также byte-compile и проверку синтаксиса shell.
 
-## Security and privacy
+## Безопасность и приватность
 
-- No private IPs, hostnames, UUIDs, tokens or subscription URLs are committed. Examples use RFC 5737 documentation ranges and fake UUIDs.
-- `print-config` redacts `push_token`; config files should be readable only by the service user.
-- Push requires HTTPS (except loopback for local tests). Receiver rejects payloads over 3 MiB, more than 20 links, control characters and labels with speed values.
-- The checker only reads public subscriptions and makes outbound probes; it does not modify router, panel or proxy configuration.
-- Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+- В репозиторий не попадают приватные IP, имена хостов, UUID, токены и URL подписок. В примерах — только диапазоны RFC 5737 и фиктивные UUID.
+- `print-config` скрывает `push_token`; конфиги должны быть доступны на чтение только пользователю сервиса.
+- Push требует HTTPS (кроме loopback для локальных тестов). Приёмник отклоняет payload больше 3 МиБ, более 20 ссылок, управляющие символы и метки со значениями скорости.
+- Чекер только читает публичные подписки и делает исходящие пробы; он не меняет настройки роутера, панели или прокси.
+- Об уязвимостях сообщайте согласно [SECURITY.md](SECURITY.md).
 
-## Limitations
+## Ограничения
 
-- White-list sources are third-party and may change or disappear; the checker falls back to cached subscriptions.
-- Speed and country results depend on the host’s network path; run the checker where clients actually connect.
-- Only `vless://` links are supported.
-- Port/Reality/flow preferences are preserved in the generated link, but the checker does not verify DPI bypass or long-term stability beyond the 204/YouTube probes.
-- An Xray binary is required for real checks; `--dry-run` with no sources is useful for CI/config validation only.
+- Источники «белых списков» — сторонние, они могут меняться или исчезать; чекер использует кэш подписок как запасной вариант.
+- Скорость и страна зависят от сетевого маршрута хоста; запускайте чекер там, где реально подключаются клиенты.
+- Поддерживаются только ссылки `vless://`.
+- Настройки порта/Reality/flow сохраняются в сгенерированной ссылке, но чекер не проверяет обход DPI и долгосрочную стабильность сверх проб 204/YouTube.
+- Для реальных проверок нужен бинарник Xray; `--dry-run` без источников полезен только для CI и проверки конфигурации.
 
-## Repository layout
+## Структура репозитория
 
 ```text
-wl_checker/            modular package (cli, config, pipeline, ranking, …)
-checker/               legacy shim + link validator + SSH push scripts
-receiver/              SSH receiver, aggregator, freshness probe
-docs/                  architecture, checker, configuration, deployment, schemas
-examples/              example links, config, synthetic fixtures
-systemd/               legacy wl-sub-* units + wl-checker.service/.timer
-tests/                 offline tests (unittest/pytest)
-scripts/               checksum helpers
+wl_checker/            модульный пакет (cli, config, pipeline, ranking, …)
+checker/               шим совместимости + валидатор ссылок + скрипты SSH-push
+receiver/              SSH-приёмник, агрегатор, freshness-probe
+docs/                  архитектура, чекер, конфигурация, развёртывание, схемы
+examples/              примеры ссылок, конфига и синтетические фикстуры
+systemd/               старые юниты wl-sub-* + wl-checker.service/.timer
+tests/                 офлайн-тесты (unittest/pytest)
+scripts/               вспомогательные скрипты checksums
 Dockerfile, docker-compose.yml, pyproject.toml
 ```
 
-## Development
+## Разработка
 
 ```bash
 python3 -m pip install -e .
-python3 -m unittest discover -s tests -v      # 29 offline tests
-python3 -m pytest -q tests                    # optional runner
+python3 -m unittest discover -s tests -v      # 29 офлайн-тестов
+python3 -m pytest -q tests                    # необязательный запуск
 python3 -m wl_checker --healthcheck
 ```
 
-No live network calls are made by the tests. CI runs on Python 3.10–3.13.
+Тесты не делают реальных сетевых запросов. CI работает на Python 3.10–3.13.
 
-## FAQ
+## Частые вопросы
 
-**Does it need root?** No, if `state_dir` and `/var/log/wl-checker` are writable by the service user. Root is only needed to install systemd units or write to `/usr/local/bin`.
+**Нужен ли root?** Нет, если `state_dir` и `/var/log/wl-checker` доступны на запись пользователю сервиса. Root нужен только для установки systemd-юнитов или записи в `/usr/local/bin`.
 
-**Why are there zero selected links?** Check `wl_status.json` counters: `sources_fetched: 0` means the index/cache is unavailable; high `tcp_alive` but zero `xray_204_alive` usually means Xray is missing, rejected the config or outbound 443 is blocked. Run with `--verbose`.
+**Почему выбрано ноль ссылок?** Посмотрите счётчики в `wl_status.json`: `sources_fetched: 0` означает, что индекс/кэш недоступен; высокий `tcp_alive` при нулевом `xray_204_alive` обычно означает, что Xray отсутствует, отклонил конфиг или исходящий 443 заблокирован. Запустите с `--verbose`.
 
-**Can I use a different list of sources?** Yes: `extra_sources` in config or `WL_EXTRA_SOURCES="id=https://…"`. Sources must return plain or Base64 `vless://` lines.
+**Можно ли использовать другой список источников?** Да: `extra_sources` в конфиге или `WL_EXTRA_SOURCES="id=https://…"`. Источники должны отдавать обычные или Base64-строки `vless://`.
 
-**How do I rotate the push token?** Change `WL_PUSH_TOKEN` in the environment/secret env file and restart the timer unit; nothing is stored in the repository.
+**Как сменить push-токен?** Измените `WL_PUSH_TOKEN` в окружении/секретном env-файле и перезапустите таймер; в репозитории ничего не хранится.
 
-**Why are labels in Russian?** `⚪ LTE · Белые списки N <flag>` is the stable label format expected by the panel and receiver; labels never include speed numbers.
+**Почему метки на русском?** `⚪ LTE · Белые списки N <flag>` — стабильный формат метки, который ожидают панель и приёмник; числа скорости в метки никогда не включаются.
 
-## License
+## Лицензия
 
-[MIT](LICENSE). See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+[MIT](LICENSE). См. [CHANGELOG.md](CHANGELOG.md) и [CONTRIBUTING.md](CONTRIBUTING.md).

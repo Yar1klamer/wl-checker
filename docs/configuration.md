@@ -1,48 +1,48 @@
-# Configuration
+# Конфигурация
 
-`wl-checker` reads its configuration in three layers (later wins):
+`wl-checker` читает конфигурацию в три слоя (последний побеждает):
 
-1. Built-in defaults (`wl_checker/config.py`).
-2. Optional JSON or TOML file: `--config FILE`, then `WL_CONFIG`, otherwise `checker_config.json` from `state_dir` if it exists.
-3. Environment variables with the `WL_` prefix.
+1. Встроенные значения по умолчанию (`wl_checker/config.py`).
+2. Необязательный файл JSON или TOML: `--config FILE`, затем `WL_CONFIG`, иначе `checker_config.json` из `state_dir`, если он существует.
+3. Переменные окружения с префиксом `WL_`.
 
-Secrets belong in environment variables or a root-only env file, never in git. `wl-checker print-config` redacts `push_token`.
+Секреты храните в переменных окружения или root-only env-файле, никогда в git. `wl-checker print-config` скрывает `push_token`.
 
-## Parameters
+## Параметры
 
-| Key | Env variable | Type | Default | Meaning |
+| Ключ | Переменная | Тип | По умолчанию | Значение |
 |---|---|---|---|---|
-| `state_dir` | `WL_STATE_DIR` | str | `/var/lib/wl-sub` | Directory for `wl_status.json`, `wl_links.txt`, caches, ranking history |
-| `xray_bin` | `WL_XRAY_BIN` | str | `/usr/local/bin/xray` | Xray-core executable used for temporary SOCKS probes |
-| `source_host` | `WL_SOURCE_HOST` | str | `wl-checker` | Checker name written into `wl_status.json` and pushed payloads |
-| `min_speed_mbps` | `WL_MIN_SPEED_MBPS` | float | `10.0` | Minimum download speed to accept a candidate |
-| `max_servers` | `WL_MAX_SERVERS` | int | `10` | Number of links in the final `wl_links.txt` |
-| `max_204_test` | `WL_MAX_204_TEST` | int | `4000` | Cap of TCP-alive candidates sent to the HTTP-204 stage |
-| `payload_bytes` | `WL_PAYLOAD_BYTES` | int | `2500000` | Speed-test download size (Cloudflare `__down`) |
-| `pass_cache_ttl` | `WL_PASS_CACHE_TTL` | int | `1800` | Seconds a successful speed result stays trusted |
-| `fail_cache_ttl` | `WL_FAIL_CACHE_TTL` | int | `3600` | Seconds a failed speed result is skipped |
-| `max_fresh_cold` | — | int | `120` | Max fresh speed tests when cached pool is cold |
-| `max_fresh_warm` | — | int | `80` | Max fresh speed tests when cached pool is warm |
-| `target_alive_pool` | — | int | `25` | Cached-good size that switches cold to warm |
-| `batch_size` | `WL_BATCH_SIZE` | int | `80` | Outbounds per temporary Xray instance |
-| `probe_threads` | `WL_PROBE_THREADS` | int | `32` | Parallel curl probes in the HTTP-204 stage |
-| `speed_threads` | `WL_SPEED_THREADS` | int | `10` | Parallel speed probes |
-| `tcp_workers` | `WL_TCP_WORKERS` | int | `120` | Parallel TCP pre-check workers |
-| `tcp_timeout` | `WL_TCP_TIMEOUT` | float | `1.3` | TCP connect timeout, seconds |
-| `v2whitelist_url` | `WL_V2WHITELIST_URL` | str | public index URL | JSON index of public white-list subscriptions |
-| `use_index` | `WL_USE_INDEX` | bool | `true` | Use the public whitelist index (`v2whitelist_url`) |
-| `whitelist_source_ids` | `WL_WHITELIST_SOURCE_IDS` | list | `[]` | Restrict probing to these source IDs (comma-separated in env) |
-| `extra_sources` | `WL_EXTRA_SOURCES` | list | bundled list | Extra `[id, [url, ...]]` sources; env format `id=url;id2=url2` |
-| `priority_order` | — | list | bundled list | Order of source ids when probing candidates |
-| `push_url` | `WL_PUSH_URL` | str/null | unset | Optional HTTP POST endpoint for the result payload |
-| `push_token` | `WL_PUSH_TOKEN` | str/null | unset | Optional Bearer token for `push_url` |
-| `push_timeout` | — | int | `15` | Push timeout in seconds |
+| `state_dir` | `WL_STATE_DIR` | str | `/var/lib/wl-sub` | Каталог для `wl_status.json`, `wl_links.txt`, кэшей и истории ранжирования |
+| `xray_bin` | `WL_XRAY_BIN` | str | `/usr/local/bin/xray` | Исполняемый файл Xray-core для временных SOCKS-проб |
+| `source_host` | `WL_SOURCE_HOST` | str | `wl-checker` | Имя чекера, записываемое в `wl_status.json` и push-payload |
+| `min_speed_mbps` | `WL_MIN_SPEED_MBPS` | float | `10.0` | Минимальная скорость загрузки для принятия кандидата |
+| `max_servers` | `WL_MAX_SERVERS` | int | `10` | Число ссылок в итоговом `wl_links.txt` |
+| `max_204_test` | `WL_MAX_204_TEST` | int | `4000` | Лимит TCP-живых кандидатов, отправляемых на этап HTTP-204 |
+| `payload_bytes` | `WL_PAYLOAD_BYTES` | int | `2500000` | Размер загрузки в тесте скорости (Cloudflare `__down`) |
+| `pass_cache_ttl` | `WL_PASS_CACHE_TTL` | int | `1800` | Сколько секунд успешный результат скорости считается доверенным |
+| `fail_cache_ttl` | `WL_FAIL_CACHE_TTL` | int | `3600` | Сколько секунд неудачный результат скорости пропускается |
+| `max_fresh_cold` | — | int | `120` | Максимум свежих тестов скорости при холодном кэше |
+| `max_fresh_warm` | — | int | `80` | Максимум свежих тестов скорости при тёплом кэше |
+| `target_alive_pool` | — | int | `25` | Размер кэшированного пула, при котором холодный режим становится тёплым |
+| `batch_size` | `WL_BATCH_SIZE` | int | `80` | Outbound-ов на временный экземпляр Xray |
+| `probe_threads` | `WL_PROBE_THREADS` | int | `32` | Параллельных curl-проб на этапе HTTP-204 |
+| `speed_threads` | `WL_SPEED_THREADS` | int | `10` | Параллельных проб скорости |
+| `tcp_workers` | `WL_TCP_WORKERS` | int | `120` | Параллельных воркеров TCP-предпроверки |
+| `tcp_timeout` | `WL_TCP_TIMEOUT` | float | `1.3` | Таймаут TCP-подключения, секунды |
+| `v2whitelist_url` | `WL_V2WHITELIST_URL` | str | публичный URL индекса | JSON-индекс публичных подписок «белых списков» |
+| `use_index` | `WL_USE_INDEX` | bool | `true` | Использовать публичный индекс (`v2whitelist_url`) |
+| `whitelist_source_ids` | `WL_WHITELIST_SOURCE_IDS` | list | `[]` | Ограничить проверку этими ID источников (в env — через запятую) |
+| `extra_sources` | `WL_EXTRA_SOURCES` | list | встроенный список | Доп. источники `[id, [url, ...]]`; формат env: `id=url;id2=url2` |
+| `priority_order` | — | list | встроенный список | Порядок ID источников при проверке кандидатов |
+| `push_url` | `WL_PUSH_URL` | str/null | не задан | Необязательный HTTP POST-эндпоинт для результата |
+| `push_token` | `WL_PUSH_TOKEN` | str/null | не задан | Необязательный Bearer-токен для `push_url` |
+| `push_timeout` | — | int | `15` | Таймаут push, секунды |
 
-When no explicit config is passed, `checker_config.json` from `state_dir` is used. The editable 3x-ui White Lists tab writes this file together with `panel-settings.json` and `wl-usage.json`.
+Если явная конфигурация не передана, используется `checker_config.json` из `state_dir`. Редактируемая вкладка «Белые списки» 3x-ui пишет этот файл вместе с `panel-settings.json` и `wl-usage.json`.
 
-## HTTP push adapter
+## HTTP push-адаптер
 
-Push is **disabled by default**: without `push_url` the checker only writes local state files. When configured, `wl-checker run` sends:
+Push **выключен по умолчанию**: без `push_url` чекер пишет только локальные файлы состояния. Если он настроен, `wl-checker run` отправляет:
 
 ```json
 {
@@ -52,13 +52,13 @@ Push is **disabled by default**: without `push_url` the checker only writes loca
 }
 ```
 
-with `Authorization: Bearer <push_token>` and `Content-Type: application/json`. Only `https://` URLs are accepted, plus loopback `http://127.0.0.1` / `http://localhost` for local tests. `--no-push` skips the upload, `--dry-run` disables both state writes to the real directory and push.
+с `Authorization: Bearer <push_token>` и `Content-Type: application/json`. Принимаются только URL `https://`, плюс loopback `http://127.0.0.1` / `http://localhost` для локальных тестов. `--no-push` пропускает отправку, `--dry-run` отключает и запись состояния в реальный каталог, и push.
 
-The receiving side is up to you: an HTTP collector can validate the payload, or you can keep using the bundled SSH receiver (`receiver/wl-receive.py` + `checker/push.py`).
+Приёмная сторона — на ваш выбор: HTTP-коллектор может проверять payload, либо можно продолжить использовать встроенный SSH-приёмник (`receiver/wl-receive.py` + `checker/push.py`).
 
-## Example config
+## Пример конфигурации
 
-See [`examples/config.example.toml`](../examples/config.example.toml). A minimal JSON config:
+См. [`examples/config.example.toml`](../examples/config.example.toml). Минимальный JSON-конфиг:
 
 ```json
 {
@@ -69,9 +69,9 @@ See [`examples/config.example.toml`](../examples/config.example.toml). A minimal
 }
 ```
 
-## Validation and errors
+## Валидация и ошибки
 
-- Unknown keys in a config file raise an error instead of being silently ignored.
-- `WL_EXTRA_SOURCES` replaces the bundled extra list; use `extra_sources` in a config file for finer control.
-- `push_url` without `https://` fails fast before any network request.
-- `wl-checker healthcheck` checks Python version, `curl`, `xray_bin` executability and writability of `state_dir`.
+- Неизвестные ключи в файле конфигурации вызывают ошибку, а не игнорируются молча.
+- `WL_EXTRA_SOURCES` заменяет встроенный список доп. источников; для более тонкого управления используйте `extra_sources` в файле конфигурации.
+- `push_url` без `https://` сразу завершается ошибкой до любого сетевого запроса.
+- `wl-checker healthcheck` проверяет версию Python, `curl`, исполняемость `xray_bin` и запись в `state_dir`.

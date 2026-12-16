@@ -1,25 +1,25 @@
 # Архитектура WL-контура
 
 
-## Package layout (v2)
+## Состав пакета (v2)
 
-| Module | Responsibility |
+| Модуль | Назначение |
 |---|---|
-| `wl_checker/cli.py` | argument parsing, `run`, `print-config`, `healthcheck`, `validate` |
-| `wl_checker/config.py` | `Config` dataclass, defaults → JSON/TOML → `WL_*` env precedence |
-| `wl_checker/sources.py` | public index fetch/cache, source discovery/filtering |
-| `wl_checker/uri.py` | subscription decode, `vless://` parsing/normalization, host filtering |
-| `wl_checker/network.py` | TCP pre-check and curl/SOCKS5 probes |
-| `wl_checker/xray.py` | temporary Xray config generation, `-test` validation, bisect filtering |
-| `wl_checker/speed.py` | throughput estimate and speed/YouTube/country probe |
-| `wl_checker/cache.py` | TTL speed cache load/save |
-| `wl_checker/ranking.py` | reliability history, scoring, stable ordering, freshness marker |
-| `wl_checker/publish.py` | atomic local writes, optional HTTP push adapter |
-| `wl_checker/pipeline.py` | end-to-end orchestration (`run_check`, `run_with_status`) |
-| `wl_checker/validation.py` | offline link/label/forbidden-substring validator |
-| `wl_checker/models.py` | small dataclasses (`ProbeSummary`, `RunResult`) |
+| `wl_checker/cli.py` | разбор аргументов, `run`, `print-config`, `healthcheck`, `validate` |
+| `wl_checker/config.py` | dataclass `Config`, приоритет defaults → JSON/TOML → env `WL_*` |
+| `wl_checker/sources.py` | загрузка/кэш публичного индекса, поиск и фильтрация источников |
+| `wl_checker/uri.py` | декодирование подписок, разбор/нормализация `vless://`, фильтрация хостов |
+| `wl_checker/network.py` | TCP-предпроверка и curl/SOCKS5-пробы |
+| `wl_checker/xray.py` | генерация временного конфига Xray, проверка `-test`, бисекция |
+| `wl_checker/speed.py` | оценка пропускной способности и пробы скорости/YouTube/страны |
+| `wl_checker/cache.py` | загрузка/сохранение TTL-кэша скорости |
+| `wl_checker/ranking.py` | история надёжности, оценки, стабильный порядок, маркер свежести |
+| `wl_checker/publish.py` | атомарная локальная запись, необязательный HTTP push-адаптер |
+| `wl_checker/pipeline.py` | сквозная оркестрация (`run_check`, `run_with_status`) |
+| `wl_checker/validation.py` | офлайн-валидатор ссылок/меток/запрещённых подстрок |
+| `wl_checker/models.py` | небольшие dataclass-ы (`ProbeSummary`, `RunResult`) |
 
-Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py`, `wl_ranking.py` and as a compatibility shim (`checker.py` delegates to `wl_checker.pipeline`).
+Старые скрипты в `checker/` остаются для SSH-push (`push.py`), `check_links.py`, `wl_ranking.py` и как шим совместимости (`checker.py` делегирует `wl_checker.pipeline`).
 
 
 ## Роли
@@ -50,7 +50,7 @@ Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py
  aggregator.py (127.0.0.1:WL_LISTEN_PORT) ──► nginx ──► клиентская подписка
         │
         ▼
- 3x-ui вкладка «Белые списки» (читает state-каталог и БД, пишет настройки/статистику в state-каталог)
+ 3x-ui вкладка «Белые списки» (читает state-каталог, пишет настройки и статистику в state-каталог)
 ```
 
 ## Файлы состояния (`WL_STATE_DIR`, по умолчанию `/var/lib/wl-sub`)
@@ -127,5 +127,6 @@ Legacy scripts under `checker/` remain for SSH push (`push.py`), `check_links.py
   и скорость не гарантируются.
 - `checker.py` требует xray и сетевой доступ; офлайн-тесты покрывают только
   ранжирование, валидатор, агрегатор и probe-разбор.
-- Вкладка 3x-ui читает состояние только на чтение; источник правды — файлы
-  чекера/приёмника.
+- Вкладка 3x-ui читает файлы состояния, а настройки (`panel-settings.json`,
+  `checker_config.json`) и статистику (`wl-usage.json`) пишет в state-каталог;
+  источник правды для WL-ссылок — файлы чекера/приёмника.

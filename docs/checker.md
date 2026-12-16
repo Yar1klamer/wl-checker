@@ -1,43 +1,43 @@
-# How the checker works
+# Как работает чекер
 
-## Lifecycle
+## Жизненный цикл
 
 ```text
-sources ──► normalize/dedup ──► TCP ──► Xray HTTP 204 ──► speed/YouTube/country ──► ranking ──► publish
+источники ──► нормализация/дедупликация ──► TCP ──► Xray HTTP 204 ──► скорость/YouTube/страна ──► ранжирование ──► публикация
 ```
 
-1. **Sources** (`wl_checker/sources.py`). Fetches the public white-list index JSON, keeps entries where `enabled` is true and `targetScenarios` contains `WHITELIST`, merges bundled `extra_sources` and sorts by `priority_order`. The index is cached in `state_dir/subscriptions_cache.json`; if the network fails the cached copy is used. For each source the first reachable URL wins.
-2. **Normalization** (`wl_checker/uri.py`). Subscription payloads may be plain text or Base64. Each `vless://` line is parsed: UUID, host, port, transport (`tcp`, `ws`, `grpc`, `xhttp`, `httpupgrade`), security (`none`, `tls`, `reality`), SNI/flow/ALPN/Reality keys. Private, loopback, link-local and documentation hosts are dropped; `encryption` other than `none` and post-quantum keys are dropped; `allowInsecure` is stripped. Duplicates are collapsed by connection tuple.
-3. **TCP pre-check** (`wl_checker/network.py`). Parallel `socket.create_connection` with `tcp_timeout`; latency is stored in `tcp_ms`. Failed keys are recorded as `False` for reliability history.
-4. **HTTP 204 via Xray** (`wl_checker/xray.py`, `pipeline.py`). Candidates are sorted (cached-good first, then source priority, then TCP latency) and capped by `max_204_test`. Each batch gets a temporary Xray config with one SOCKS inbound per candidate and a routing rule inbound→outbound. Xray config is checked with `xray run -test`; invalid configs are bisected so one bad outbound does not poison the batch. `curl --socks5-hostname` requests `https://cp.cloudflare.com/generate_204`; HTTP 200/204 marks the candidate alive and records TTFB.
-5. **Speed and stability** (`wl_checker/speed.py`).
-   - Cached-good candidates (younger than `pass_cache_ttl`) are re-verified with a ~2 KB YouTube 204 request and reuse the cached speed.
-   - Failed results younger than `fail_cache_ttl` are skipped.
-   - Fresh candidates download `payload_bytes` from `speed.cloudflare.com/__down`, require ≥250 KB, ≥`min_speed_mbps`, then YouTube 204, then exit country from `ifconfig.co/country-iso`. RU exits additionally require an Instagram HEAD response (200/301/302).
-   - Throughput estimate excludes ~0.9×TTFB ramp-up and divides bytes×8 by transfer time.
-6. **Ranking** (`wl_checker/ranking.py`). Reliability history keeps up to 12 observations per profile inside a 48-hour window and up to 4096 profiles. Score = `0.70·reliability + 0.15·speed + 0.10·(1−TTFB/2000ms) + 0.05·freshness`, quantized to `0.03` buckets; ties keep the previous order. Reliability starts at 0.75 prior `(3+successes)/(4+observations)`.
-7. **Selection and labeling** (`wl_checker/pipeline.py`, `country.py`). Up to `max_servers` links with distinct hosts first; labels are `⚪ LTE · Белые списки N <flag>` and never contain speed values (the receiver rejects labels with `mbps`). The original fragment is replaced via URL-encoding.
-8. **Publish** (`wl_checker/publish.py`). `wl_links.txt` is replaced atomically and left untouched if the new run selected zero links and the file already exists. `wl_status.json` is written atomically, `wl_rank_history.json` and `speed_cache.json` are updated, and `wl_checker_freshness.json` records run result (`ok`/`empty`/`error`). Optional HTTP push sends the links + status; `--dry-run` skips both real state writes and push.
+1. **Источники** (`wl_checker/sources.py`). Загружает JSON публичного индекса «белых списков», оставляет записи с `enabled: true` и `WHITELIST` в `targetScenarios`, объединяет встроенные `extra_sources` и сортирует по `priority_order`. Индекс кэшируется в `state_dir/subscriptions_cache.json`; при сбое сети используется кэшированная копия. Для каждого источника побеждает первый доступный URL.
+2. **Нормализация** (`wl_checker/uri.py`). Подписки могут быть обычным текстом или Base64. Каждая строка `vless://` разбирается: UUID, хост, порт, транспорт (`tcp`, `ws`, `grpc`, `xhttp`, `httpupgrade`), безопасность (`none`, `tls`, `reality`), SNI/flow/ALPN/ключи Reality. Приватные, loopback, link-local и документационные хосты отбрасываются; `encryption` кроме `none` и постквантовые ключи отбрасываются; `allowInsecure` удаляется. Дубликаты схлопываются по кортежу подключения.
+3. **TCP-предпроверка** (`wl_checker/network.py`). Параллельные `socket.create_connection` с `tcp_timeout`; задержка сохраняется в `tcp_ms`. Неудачные ключи записываются как `False` в историю надёжности.
+4. **HTTP 204 через Xray** (`wl_checker/xray.py`, `pipeline.py`). Кандидаты сортируются (сначала кэшированно-успешные, затем приоритет источника, затем TCP-задержка) и ограничиваются `max_204_test`. Каждый батч получает временный конфиг Xray с одним SOCKS-входящим на кандидата и правилом маршрутизации inbound→outbound. Конфиг проверяется через `xray run -test`; невалидные конфиги бисекцируются, чтобы один плохой outbound не портил весь батч. `curl --socks5-hostname` запрашивает `https://cp.cloudflare.com/generate_204`; HTTP 200/204 отмечает кандидата живым и записывает TTFB.
+5. **Скорость и стабильность** (`wl_checker/speed.py`).
+   - Кэшированно-успешные кандидаты (моложе `pass_cache_ttl`) перепроверяются лёгким запросом YouTube 204 (~2 КБ) и переиспользуют кэшированную скорость.
+   - Неудачные результаты моложе `fail_cache_ttl` пропускаются.
+   - Свежие кандидаты скачивают `payload_bytes` с `speed.cloudflare.com/__down`, требуют ≥250 КБ и ≥`min_speed_mbps`, затем YouTube 204 и страну выхода с `ifconfig.co/country-iso`. Для выхода через РФ дополнительно требуется ответ Instagram HEAD (200/301/302).
+   - Оценка пропускной способности исключает разгон ~0,9×TTFB и делит байты×8 на время передачи.
+6. **Ранжирование** (`wl_checker/ranking.py`). История надёжности хранит до 12 наблюдений на профиль в 48-часовом окне и до 4096 профилей. Оценка = `0.70·надёжность + 0.15·скорость + 0.10·(1−TTFB/2000мс) + 0.05·свежесть`, квантуется в корзины по `0.03`; при равенстве сохраняется прежний порядок. Надёжность стартует с априорного значения 0.75 и считается как `(3+успехи)/(4+наблюдения)`.
+7. **Отбор и метки** (`wl_checker/pipeline.py`, `country.py`). До `max_servers` ссылок, сначала с разными хостами; метки — `⚪ LTE · Белые списки N <flag>`, без значений скорости (приёмник отклоняет метки с `mbps`). Исходный fragment заменяется через URL-кодирование.
+8. **Публикация** (`wl_checker/publish.py`). `wl_links.txt` заменяется атомарно и остаётся нетронутым, если новый прогон не выбрал ни одной ссылки, а файл уже существует. `wl_status.json` пишется атомарно, `wl_rank_history.json` и `speed_cache.json` обновляются, `wl_checker_freshness.json` фиксирует результат (`ok`/`empty`/`error`). Необязательный HTTP push отправляет ссылки и статус; `--dry-run` пропускает и запись состояния, и push.
 
-## Cache and TTL
+## Кэш и TTL
 
-| File | TTL / retention |
+| Файл | TTL / хранение |
 |---|---|
-| `speed_cache.json` | entries older than 12 h pruned; pass trusted `pass_cache_ttl`, fail skipped `fail_cache_ttl` |
-| `wl_rank_history.json` | 48 h window, ≤12 events/profile, ≤4096 profiles |
-| `subscriptions_cache.json` | overwritten on every successful index fetch; fallback only |
+| `speed_cache.json` | записи старше 12 ч удаляются; успешные доверяются `pass_cache_ttl`, неудачные пропускаются `fail_cache_ttl` |
+| `wl_rank_history.json` | окно 48 ч, ≤12 событий/профиль, ≤4096 профилей |
+| `subscriptions_cache.json` | перезаписывается при каждой успешной загрузке индекса; только как запасной вариант |
 
-## Ranking stability
+## Стабильность ранжирования
 
-- Score buckets of 0.03 prevent noisy speed differences from reshuffling the list.
-- Previous order is the tie-breaker, so an established list only changes when a candidate clearly wins.
-- Close buckets keep the earlier candidate; there is intentionally no random shuffle.
+- Корзины оценки по 0.03 не дают шумным различиям скорости перетасовывать список.
+- Прежний порядок разрешает ничьи, поэтому устоявшийся список меняется только при явном преимуществе кандидата.
+- Близкие корзины сохраняют более раннего кандидата; случайного перемешивания намеренно нет.
 
-## Extending
+## Расширение
 
-Add a source in `Config.extra_sources` (`[["id", ["https://…"]]]`) or via `WL_EXTRA_SOURCES="id=https://…"`. Add the id to `priority_order` to probe it earlier. Sources must return plain text or Base64 `vless://` lines.
+Добавьте источник в `Config.extra_sources` (`[["id", ["https://…"]]]`) или через `WL_EXTRA_SOURCES="id=https://…"`. Добавьте id в `priority_order`, чтобы проверять его раньше. Источники должны отдавать обычный текст или Base64-строки `vless://`.
 
-## Debugging
+## Отладка
 
 ```bash
 wl-checker print-config
@@ -46,12 +46,12 @@ wl-checker run --dry-run --source example_source --verbose
 wl-checker validate /var/lib/wl-sub/wl_links.txt
 ```
 
-- `--dry-run` uses a temporary state directory, does not touch the real one, and never pushes.
-- Progress lines go to stdout (`[i] sources: …`), final status JSON and `SELECTED:` lines follow.
-- Missing `xray` or no network yields zero selected links rather than a crash; `wl_checker_freshness.json` records `empty` or `error`.
+- `--dry-run` использует временный каталог состояния, не трогает реальный и никогда не отправляет push.
+- Строки прогресса идут в stdout (`[i] sources: …`), затем выводятся итоговый JSON статуса и строки `SELECTED:`.
+- Отсутствие `xray` или сети даёт ноль выбранных ссылок вместо падения; `wl_checker_freshness.json` записывает `empty` или `error`.
 
-## Resource notes
+## Заметки о ресурсах
 
-- Memory is bounded by `batch_size` temporary Xray outbounds (default 80); 640 MB is a safe systemd `MemoryMax`.
-- `probe_threads`, `speed_threads` and `tcp_workers` control concurrency; lower them on small VPS/LXC hosts.
-- Each speed test downloads up to `payload_bytes`; raise `min_speed_mbps` or lower `max_fresh_cold` on metered links.
+- Память ограничена `batch_size` временными outbound-ами Xray (по умолчанию 80); 640 МБ — безопасный `MemoryMax` для systemd.
+- `probe_threads`, `speed_threads` и `tcp_workers` управляют параллелизмом; уменьшайте их на слабых VPS/LXC.
+- Каждый тест скорости скачивает до `payload_bytes`; на лимитированных каналах повышайте `min_speed_mbps` или уменьшайте `max_fresh_cold`.
